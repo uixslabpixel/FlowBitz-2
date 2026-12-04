@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en" data-design="current">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML Lab — FlowBitz Homescreen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   LAB CHROME (the switch) — not part of either design
+   ========================================================= */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.lab-switch {
+  position: fixed; right: 16px; bottom: 16px; z-index: 1000;
+  display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+  background: #111; font: 500 13px/1 Inter, sans-serif;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+.lab-switch button {
+  border: 0; cursor: pointer; padding: 9px 14px; border-radius: 999px;
+  background: transparent; color: rgba(255,255,255,.55); font: inherit;
+}
+.lab-switch button[aria-pressed="true"] { background: #fff; color: #000; }
+.lab-switch kbd { opacity: .5; margin-left: 6px; font: inherit; }
+.lab-width {
+  display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px;
+  color: rgba(255,255,255,.7); border-left: 1px solid rgba(255,255,255,.15); margin-left: 4px;
+}
+.lab-width input { width: 110px; accent-color: #0b64ff; }
+.lab-width output { width: 42px; color: #fff; font-variant-numeric: tabular-nums; }
+html[data-design="current"] .lab-width { display: none; }
+
+/* Only the active design is shown */
+.design { display: none; }
+html[data-design="current"] .design--current,
+html[data-design="new"] .design--new,
+html[data-design="new3"] .design--new { display: block; }
+
+/* =========================================================
+   DESIGN A — CURRENT (white / blue, mirrors live homepage)
+   ========================================================= */
+.design--current {
+  min-height: 100vh; background: #f0f0f0; color: #000;
+  font-family: Inter, sans-serif;
+}
+.design--current a { color: inherit; text-decoration: none; }
+.design--current .side {
+  position: fixed; left: 8px; top: 8px; bottom: 8px; width: 250px;
+  background: #fff; border-radius: 6px; padding: 25px;
+  display: flex; flex-direction: column;
+}
+.design--current .side nav { display: flex; flex-direction: column; padding-top: 24px; }
+.design--current .side nav + nav { padding-top: 24px; }
+.design--current .side nav a { height: 32px; display: flex; align-items: center; font-size: 15px; opacity: .5; transition: opacity .2s; }
+.design--current .side nav a:hover, .design--current .side nav a[aria-current] { opacity: 1; }
+.design--current .side .cta { margin-top: auto; display: grid; gap: 8px; }
+.design--current .side .cta a { display: block; text-align: center; font-size: 14px; padding: 8px; border-radius: 4px; }
+.design--current .side .cta .dark { background: #1a0909; color: #fff; }
+.design--current .side .cta .ghost { border: 1px solid rgba(0,0,0,.12); }
+.design--current main { padding-left: 258px; }
+.design--current header { padding: 17px 24px 0; }
+.design--current h1 { font: 500 20px/38px "Inter Tight", Inter, sans-serif; }
+.design--current .filters { margin-top: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.design--current .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.design--current .chip {
+  border: 0; cursor: pointer; background: #fff; border-radius: 26px;
+  padding: 0 12px; font: 400 15px/28px Inter, sans-serif; color: rgba(0,0,0,.5);
+}
+.design--current .chip:hover { color: #000; }
+.design--current .chip.is-active { background: #000; color: #fff; font-weight: 500; border-radius: 2px; }
+.design--current .grid { padding: 24px; display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+.design--current .card {
+  position: relative; display: block; aspect-ratio: 4/3; border-radius: 8px;
+  overflow: hidden; background-size: cover; background-position: center;
+}
+.design--current .card .label {
+  position: absolute; left: 8px; bottom: 8px; height: 22px; padding: 0 9px;
+  display: flex; align-items: center; border-radius: 18px; background: #000;
+  color: #fff; font-size: 12px; font-weight: 500;
+  transform: translateY(calc(100% + 8px)); transition: transform .3s ease-out;
+}
+.design--current .card:hover .label { transform: none; }
+.design--current .more { text-align: center; padding: 8px 0 48px; }
+.design--current .more button { border: 0; background: #fff; border-radius: 26px; padding: 0 16px; font: 15px/32px Inter, sans-serif; color: rgba(0,0,0,.6); cursor: pointer; }
+@media (max-width: 1279px) { .design--current .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1023px) {
+  .design--current .side { position: static; width: auto; margin: 8px; flex-direction: row; justify-content: space-between; padding: 16px; }
+  .design--current .side nav, .design--current .side .cta { display: none; }
+  .design--current main { padding-left: 0; }
+  .design--current header, .design--current .grid { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 767px) { .design--current .grid { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   DESIGN B — NEW
+   Layout: same as current (floating sidebar + card grid)
+   Tokens: from the old flowbitz.dev (dark zinc + #0B64FF)
+   ========================================================= */
+.design--new {
+  /* surfaces */
+  --bg:          #0a0a0b;   /* hsl(240 10% 4%) — page */
+  --base-low:    #09090b;   /* zinc-950 */
+  --base-medium: #18181b;   /* zinc-900 — panels, inputs, thumbs */
+  --base-high:   #27272a;   /* zinc-800 — hover / raised */
+  /* text */
+  --fg:          #ffffff;
+  --text-medium: #d4d4d8;   /* zinc-300 */
+  --text-low:    #9f9fa8;   /* hsl(240 5% 64%) */
+  /* brand */
+  --primary:     #0b64ff;   /* hsl(215 100% 52%) */
+  /* lines, shape, motion */
+  --border:      rgba(255,255,255,.10);
+  --radius-sm:   4px;
+  --radius-md:   6px;
+  --ease:        cubic-bezier(.4,0,.2,1);
+  --mono:        ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  min-height: 100vh; background: var(--bg); color: var(--fg);
+  font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased;
+}
+.design--new a { color: inherit; text-decoration: none; }
+
+/* sidebar — spacing from old flowbitz.dev/components/* :
+   300px wide, 72px logo bar with hairline, 16px gutters,
+   44px search, 40px nav rows (14px/500, 16px icons, 8px gap) */
+.design--new .side {
+  position: fixed; left: 0; top: 0; bottom: 0; width: var(--side-w, 250px);
+  background: var(--base-low); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden; isolation: isolate;
+}
+/* Blue glow from the old footer (public/images/footer-gradient.webp),
+   anchored to the bottom of the sidebar */
+.design--new .side::before {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 70%; z-index: -1;
+  background: url(../public/images/footer-gradient.webp) center bottom / 1000px auto no-repeat;
+  pointer-events: none;
+}
+.design--new .side .brand {
+  height: 72px; flex: none; display: flex; align-items: center;
+  padding: 0 16px; border-bottom: 1px solid var(--border);
+}
+.design--new .side .brand svg { height: 32px !important; }
+.design--new .side-body { flex: 1; display: flex; flex-direction: column; padding: 16px; min-height: 0; }
+
+.design--new .search {
+  display: flex; align-items: center; gap: 10px;
+  height: 44px; padding: 0 12px; border-radius: var(--radius-sm);
+  background: var(--base-medium); color: var(--text-low);
+  box-shadow: inset 0 0 0 1px transparent; transition: box-shadow .2s var(--ease);
+}
+.design--new .search:focus-within { box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.design--new .search svg { width: 16px; height: 16px; flex: none; }
+.design--new .search input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: none;
+  color: var(--fg); font: 400 14px/20px Inter, sans-serif;
+}
+.design--new .search input::placeholder { color: var(--text-low); }
+.design--new .search input::-webkit-search-cancel-button { display: none; }
+
+.design--new .side nav { display: flex; flex-direction: column; padding-top: 16px; }
+.design--new .side nav + nav { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.design--new .side nav a {
+  height: 40px; display: flex; align-items: center; gap: 8px;
+  font: 500 14px/1 Inter, sans-serif;
+  color: rgba(255,255,255,.6); transition: color .2s var(--ease);
+}
+.design--new .side nav a:hover, .design--new .side nav a[aria-current] { color: var(--fg); }
+.design--new .side nav a svg { width: 16px; height: 16px; flex: none; }
+
+.design--new .side .cta { margin-top: auto; display: grid; gap: 8px; }
+.design--new .side .cta a {
+  display: block; text-align: center; font-size: 14px; font-weight: 500;
+  padding: 11px; border-radius: var(--radius-sm); transition: background .2s var(--ease);
+}
+.design--new .side .cta .dark { background: var(--primary); color: #fff; }
+.design--new .side .cta .dark:hover { background: #2a78ff; }
+.design--new .side .cta .ghost { border: 1px solid var(--border); color: var(--text-medium); }
+.design--new .side .cta .ghost:hover { background: var(--base-medium); }
+
+/* main */
+.design--new main { padding-left: var(--side-w, 250px); }
+.design--new header { padding: 17px 24px 0; min-height: 72px; }
+.design--new h1 { font: 500 24px/38px Inter, sans-serif; letter-spacing: -.01em; }
+.design--new .sub { color: var(--text-low); font-size: 14px; margin-top: 2px; }
+.design--new .filters { margin-top: 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center; }
+.design--new .chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.design--new .chip {
+  border: 1px solid transparent; cursor: pointer; background: transparent;
+  border-radius: var(--radius-sm); padding: 0 12px;
+  font: 500 15px/30px Inter, sans-serif; color: var(--text-low);
+  transition: color .2s var(--ease), background .2s var(--ease);
+}
+.design--new .chip:hover { color: var(--fg); background: var(--base-medium); }
+.design--new .chip.is-active { color: var(--fg); background: var(--base-medium); border-color: var(--border); }
+.design--new .chip.guide { font-family: var(--mono); font-size: 13px; border-color: var(--border); }
+
+/* cards */
+.design--new .grid { padding: 24px; display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+.design--new .card {
+  position: relative; display: block; aspect-ratio: 4/3;
+  border-radius: var(--radius-md); overflow: hidden;
+  background-size: cover; background-position: center;
+  outline: 1px solid var(--border); outline-offset: -1px;
+  transition: outline-color .2s var(--ease);
+}
+.design--new .card:hover { outline-color: rgba(255,255,255,.3); }
+.design--new .card .label {
+  position: absolute; left: 8px; bottom: 8px; height: 24px; padding: 0 9px;
+  display: flex; align-items: center; border-radius: var(--radius-sm);
+  background: var(--base-low); border: 1px solid var(--border);
+  font: 500 12px/1 var(--mono); color: var(--fg);
+  transform: translateY(calc(100% + 8px)); transition: transform .3s var(--ease);
+}
+.design--new .card:hover .label { transform: none; }
+.design--new .more { text-align: center; padding: 8px 0 48px; }
+.design--new .more button {
+  border: 1px solid var(--border); background: var(--base-medium); color: var(--text-medium);
+  border-radius: var(--radius-sm); padding: 0 16px; font: 500 14px/34px Inter, sans-serif; cursor: pointer;
+}
+.design--new .more button:hover { background: var(--base-high); color: var(--fg); }
+
+@media (max-width: 1279px) { .design--new .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1023px) {
+  .design--new .side-body { display: none; }
+  .design--new .side .brand { border: 0; padding: 0; height: auto; }
+  .design--new .side { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--border); flex-direction: row; justify-content: space-between; padding: 16px; }
+  .design--new .side nav, .design--new .side .cta, .design--new .search { display: none; }
+  .design--new main { padding-left: 0; }
+  .design--new header, .design--new .grid { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 767px) { .design--new .grid { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   DESIGN C — NEW 3
+   Same as New 2, but ONE type setting for all body + buttons.
+   Only the page title keeps its own size.
+   ========================================================= */
+html[data-design="new3"] .design--new {
+  --t-ui: 400 14px/20px Inter, sans-serif;   /* the single body/button style */
+}
+html[data-design="new3"] .design--new :is(.sub, .search input, .side nav a, .chip, .chip.guide, .side .cta a, .more button, .card .label) {
+  font: var(--t-ui); letter-spacing: 0; text-transform: none;
+}
+html[data-design="new3"] .design--new .chip { padding: 5px 12px; }
+html[data-design="new3"] .design--new .side nav a { height: 40px; }
+html[data-design="new3"] .design--new .side .cta a { padding: 8px; }
+html[data-design="new3"] .design--new .more button { padding: 7px 16px; }
+html[data-design="new3"] .design--new .card .label { height: 26px; }
+</style>
+</head>
+<body>
+
+<!-- ================= DESIGN A — CURRENT ================= -->
+<div class="design design--current">
+  <aside class="side">
+    <a href="#" aria-label="FlowBitz home" class="logo"></a>
+    <nav>
+      <a href="#">Tools</a>
+      <a href="#" aria-current="page">Effects</a>
+      <a href="#">Templates</a>
+    </nav>
+    <nav>
+      <a href="#">Showcase</a>
+      <a href="#">About</a>
+    </nav>
+    <div class="cta">
+      <a class="dark" href="#">Request Feature</a>
+      <a class="ghost" href="#">Report Bug</a>
+    </div>
+  </aside>
+  <main>
+    <header>
+      <h1>Premium effects for Webflow</h1>
+      <div class="filters">
+        <div class="chips" data-chips></div>
+        <button class="chip">&lt;&gt; Installation guide</button>
+      </div>
+    </header>
+    <div class="grid" data-grid></div>
+    <div class="more"><button>Load more</button></div>
+  </main>
+</div>
+
+<!-- ================= DESIGN B — NEW ================= -->
+<div class="design design--new">
+  <aside class="side">
+    <div class="brand"><a href="#" aria-label="FlowBitz home" class="logo logo--white"></a></div>
+    <div class="side-body">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" placeholder="Search..." aria-label="Search effects" data-search>
+    </label>
+    <nav>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Tools</span></a>
+      <a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Effects</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg><span>Templates</span></a>
+    </nav>
+    <nav>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></svg><span>Showcase</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>About</span></a>
+    </nav>
+    <div class="cta">
+      <a class="dark" href="#">Request Feature</a>
+      <a class="ghost" href="#">Report Bug</a>
+    </div>
+    </div>
+  </aside>
+  <main>
+    <header>
+      <h1>Premium effects for Webflow</h1>
+      <p class="sub">Text, hover and scroll building blocks, powered by GSAP.</p>
+      <div class="filters">
+        <div class="chips" data-chips></div>
+        <button class="chip guide">&lt;&gt; Installation guide</button>
+      </div>
+    </header>
+    <div class="grid" data-grid></div>
+    <div class="more"><button>Load more</button></div>
+  </main>
+</div>
+
+<!-- ================= LAB SWITCH ================= -->
+<div class="lab-switch" role="group" aria-label="Design version">
+  <button data-set="current">Current<kbd>1</kbd></button>
+  <button data-set="new">New 2<kbd>2</kbd></button>
+  <button data-set="new3">New 3<kbd>3</kbd></button>
+  <label class="lab-width">Sidebar
+    <input type="range" min="200" max="320" step="2" value="250" data-sidew aria-label="Sidebar width">
+    <output data-sidew-out>250px</output>
+  </label>
+</div>
+
+<script>
+// Shared content — both designs render from the same data
+const PREVIEWS = '../public/previews/';
+const EFFECTS = [
+  ['Split Text', '#1d2fd0', 'split-text'],
+  ['Gradient Text', '#103337', 'gradient-text'],
+  ['Text Type', '#1a0909', 'text-type'],
+  ['Decrypted Text', '#000000', 'decrypted-text'],
+  ['Variable Proximity', '#273155', 'variable-proximity'],
+  ['Count Up', '#bbbcd2', 'count-up'],
+  ['Blur Text', '#103337', 'blur-text'],
+  ['Scramble Text', '#7b808b', 'scramble-text'],
+  ['Rotating Text', '#f6c945', 'rotating-text'],
+  ['Shuffle', '#0f4c3a', 'shuffle'],
+  ['Roll Text', '#3b2bff', 'roll-text'],
+  ['Magnetic Button', '#ff2e88', 'magnetic-button'],
+];
+const FILTERS = ['All', 'Text', 'Button', 'Effects', 'Background'];
+
+const LOGO = `<svg width="41" height="11" viewBox="0 0 41 11" fill="none" style="height:34px;width:auto"><path d="M1.98083 10.4595H0.884155V9.22705H1.98083V10.4595ZM10.9115 3.20264C12.6632 3.20287 13.9465 4.51065 13.9467 6.29834C13.9467 8.09818 12.6633 9.4065 10.9115 9.40674C9.1715 9.40674 7.88708 8.09834 7.88708 6.29834C7.88723 4.51049 9.1716 3.20264 10.9115 3.20264ZM4.78455 1.77197H3.38513V3.38232H5.88123V0.538574H7.26111V9.22705H5.88123V4.61572H3.38513V9.22705H1.98083V4.61572H0.884155V3.38232H1.98083V1.76807H3.38025V0.538574H4.78455V1.77197ZM16.3636 7.42627L17.7435 3.38232H19.184L20.5638 7.42627L21.7279 3.38232H23.1439L21.2719 9.22705H19.8793L18.4281 5.02686L17.0121 9.22705H15.5834L13.6879 3.38232H15.1752L16.3636 7.42627ZM10.9115 4.4624C10.0596 4.4624 9.27881 5.08653 9.27869 6.29834C9.27869 7.51034 10.0595 8.15869 10.9115 8.15869C11.7753 8.15846 12.5433 7.52212 12.5433 6.29834C12.5432 5.08676 11.7752 4.46263 10.9115 4.4624Z" fill="currentColor"/><path d="M34.2738 3.38232H35.4857V4.61865H34.2738V7.33057C34.2738 7.84651 34.502 8.06201 35.0179 8.06201C35.2095 8.06201 35.4369 8.02624 35.4974 8.01416V9.1665C35.413 9.20264 35.1491 9.29834 34.6459 9.29834C33.5659 9.29833 32.8939 8.6501 32.8939 7.55811V4.61865H31.8138V3.38232H32.8939V1.59424H34.2738V3.38232ZM25.0092 7.99365H27.8168V9.22705H23.6049V1.77197H25.0092V7.99365ZM31.434 9.22705H30.0541V3.38232H31.434V9.22705ZM40.7142 4.55811L37.7142 8.00244H40.7738V9.22705H35.9984V8.01416L38.9623 4.60693H36.058V3.38232H40.7142V4.55811ZM27.8168 5.52783H29.2211V7.99365H27.8168V5.52783ZM29.2211 4.23779H27.8168V5.52783H26.4135V4.20654H27.8168V1.77197H29.2211V4.23779ZM31.434 2.82764H30.0541V1.59424H31.434V2.82764ZM27.8168 1.77197H25.0092V0.538574H27.8168V1.77197Z" fill="url(#lg)"/><defs><linearGradient id="lg" x1="23.6" y1="0.54" x2="33.17" y2="8.04" gradientUnits="userSpaceOnUse"><stop stop-color="#0B64FF"/><stop stop-color="currentColor" offset="1"/></linearGradient></defs></svg>`;
+
+document.querySelectorAll('.logo').forEach((el, i) => el.innerHTML = LOGO.replaceAll('id="lg"', `id="lg${i}"`).replace('url(#lg)', `url(#lg${i})`));
+document.querySelectorAll('.logo--white').forEach(el => el.style.color = '#fff');
+
+document.querySelectorAll('[data-chips]').forEach(wrap => {
+  wrap.innerHTML = FILTERS.map((f, i) =>
+    `<button class="chip${i ? '' : ' is-active'}">${f}</button>`).join('');
+  wrap.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    wrap.querySelectorAll('.chip').forEach(c => c.classList.toggle('is-active', c === b));
+  });
+});
+
+const grids = document.querySelectorAll('[data-grid]');
+grids.forEach(g => g.innerHTML = EFFECTS.map(([name, bg, slug]) =>
+  `<a class="card" href="#" style="background-color:${bg};background-image:url(${PREVIEWS}${slug}.webp)">
+     <span class="label">${name}</span></a>`).join(''));
+
+// Search: filter the New grid by effect name; "/" focuses it
+const search = document.querySelector('[data-search]');
+search.addEventListener('input', () => {
+  const q = search.value.trim().toLowerCase();
+  grids[1].querySelectorAll('.card').forEach(c =>
+    c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none');
+});
+
+// Sidebar width control (New 2 / New 3), remembered across reloads
+const sw = document.querySelector('[data-sidew]'), swOut = document.querySelector('[data-sidew-out]');
+function setSideW(v) {
+  document.documentElement.style.setProperty('--side-w', v + 'px');
+  sw.value = v; swOut.textContent = v + 'px';
+  try { localStorage.setItem('flowbitz-lab-sidew', v); } catch {}
+}
+sw.addEventListener('input', () => setSideW(sw.value));
+let savedW; try { savedW = localStorage.getItem('flowbitz-lab-sidew'); } catch {}
+setSideW(savedW || 250);
+
+// Switch: buttons, keys 1/2, remembered across reloads
+function setDesign(d) {
+  document.documentElement.dataset.design = d;
+  document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === d));
+  try { localStorage.setItem('flowbitz-lab-design', d); } catch {}
+}
+document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => setDesign(b.dataset.set));
+addEventListener('keydown', e => {
+  if (e.target.matches?.('input, textarea')) { if (e.key === 'Escape') e.target.blur(); return; }
+  if (e.key === '/' && document.documentElement.dataset.design !== 'current') { e.preventDefault(); search.focus(); return; }
+  if (e.key === '1') setDesign('current');
+  if (e.key === '2') setDesign('new');
+  if (e.key === '3') setDesign('new3');
+});
+let saved; try { saved = localStorage.getItem('flowbitz-lab-design'); } catch {}
+setDesign(saved || 'current');
+</script>
+</body>
+</html>
