@@ -1,7 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Logo from "../Logo";
-import EasterEggMark from "./EasterEggMark";
 import { useBugHover, useSquish } from "../../motion/gsap";
 
 // Main sections of the sidebar. `to: null` renders the item as not yet available.
@@ -23,8 +22,28 @@ const isActive = ({ to, match = [] }, pathname) =>
     (to !== "/" && pathname.startsWith(`${to}/`)) ||
     match.some((p) => pathname === p || pathname.startsWith(`${p}/`)));
 
+const ICON_PROPS = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.75,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+  className: "w-4 h-4 shrink-0",
+};
+
+const ICONS = {
+  Tools: <svg {...ICON_PROPS}><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>,
+  Effects: <svg {...ICON_PROPS}><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>,
+  Templates: <svg {...ICON_PROPS}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M9 21V9" /></svg>,
+  Showcase: <svg {...ICON_PROPS}><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" /></svg>,
+  About: <svg {...ICON_PROPS}><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>,
+};
+
+// New 3 type: one setting (Inter 14px) for nav, search and buttons.
 const itemClass =
-  "relative flex items-center h-8 text-[15px] leading-7 transition-opacity duration-200";
+  "relative flex items-center gap-2 h-10 text-[14px] leading-5 font-medium transition-colors duration-200";
 
 // Not-yet-available item: clicking it flashes a "Coming soon" tooltip beside the label.
 const SoonItem = ({ label }) => {
@@ -40,12 +59,13 @@ const SoonItem = ({ label }) => {
   };
 
   return (
-    <button type="button" onClick={show} className={`${itemClass} w-fit text-left`}>
-      <span className="opacity-50">{label}</span>
+    <button type="button" onClick={show} className={`${itemClass} w-fit text-left text-white/40`}>
+      {ICONS[label]}
+      <span>{label}</span>
       <span
         role="status"
         aria-hidden={!open}
-        className={`absolute left-full top-1/2 ml-2 whitespace-nowrap rounded-md bg-black px-2 text-[13px] leading-6 text-white pointer-events-none transition-all duration-200 ${
+        className={`absolute left-full top-1/2 ml-2 whitespace-nowrap rounded-[4px] bg-[#27272a] px-2 text-[13px] leading-6 text-white pointer-events-none transition-all duration-200 ${
           open ? "opacity-100 -translate-y-1/2" : "opacity-0 -translate-y-1/2 translate-x-[-4px]"
         }`}
       >
@@ -62,9 +82,10 @@ const NavItem = ({ label, to, active }) => {
     <Link
       to={to}
       aria-current={active ? "page" : undefined}
-      className={`${itemClass} ${active ? "opacity-100" : "opacity-50 hover:opacity-100"}`}
+      className={`${itemClass} ${active ? "text-white" : "text-white/60 hover:text-white"}`}
     >
-      {label}
+      {ICONS[label]}
+      <span>{label}</span>
     </Link>
   );
 };
@@ -79,68 +100,60 @@ const NavGroup = ({ items, pathname, className = "", open, firstStep = 0 }) => (
   </nav>
 );
 
-// One shared active marker that rolls between items: it travels to the active link and
-// turns 90° per item height it covers (a square rolling on its edge), so halfway it's a diamond.
-const ITEM_HEIGHT = 32;
-const MARKER_SIZE = 8;
+// Sidebar search. It filters the effects grid live: Home listens for the
+// "flowbitz:search" event. Off the home page, Enter takes you home with ?q=.
+const SEARCH_EVENT = "flowbitz:search";
 
-const useRollingMarker = (containerRef, pathname) => {
-  const [marker, setMarker] = useState({
-    y: 0,
-    rotation: 0,
-    visible: false,
-    animate: false,
-  });
+const SideSearch = () => {
+  const inputRef = useRef(null);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [value, setValue] = useState(
+    () => new URLSearchParams(window.location.search).get("q") || ""
+  );
 
-  useLayoutEffect(() => {
-    const place = () => {
-      const container = containerRef.current;
-      const active = container?.querySelector('[aria-current="page"]');
-      if (!container || !active) {
-        setMarker((m) => ({ ...m, visible: false }));
-        return;
+  // "/" focuses search, Esc leaves it.
+  useEffect(() => {
+    const onKey = (e) => {
+      const typing = e.target?.matches?.("input, textarea, [contenteditable]");
+      if (e.key === "/" && !typing) {
+        e.preventDefault();
+        inputRef.current?.focus();
+      } else if (e.key === "Escape" && e.target === inputRef.current) {
+        inputRef.current.blur();
       }
-      const c = container.getBoundingClientRect();
-      const a = active.getBoundingClientRect();
-      const y = a.top - c.top + a.height / 2 - MARKER_SIZE / 2;
-
-      setMarker((m) => {
-        // Whole quarter-turns only (at least one per move), so the square always lands flat.
-        const steps = Math.round((y - m.y) / ITEM_HEIGHT) || Math.sign(y - m.y);
-        return {
-          y,
-          rotation: m.visible ? m.rotation + steps * 90 : 0,
-          visible: true,
-          animate: m.visible, // first placement jumps; later moves roll
-        };
-      });
     };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [containerRef, pathname]);
+  const update = (q) => {
+    setValue(q);
+    window.dispatchEvent(new CustomEvent(SEARCH_EVENT, { detail: q }));
+  };
 
-  return marker;
+  const submit = (e) => {
+    e.preventDefault();
+    if (pathname !== "/") navigate(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/");
+  };
+
+  return (
+    <form role="search" onSubmit={submit}>
+      <label className="flex items-center gap-2.5 h-11 px-3 rounded-[4px] bg-[#18181b] text-[#9f9fa8] shadow-[inset_0_0_0_1px_transparent] focus-within:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)] transition-shadow duration-200">
+        <svg {...ICON_PROPS}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input
+          ref={inputRef}
+          type="search"
+          value={value}
+          onChange={(e) => update(e.target.value)}
+          placeholder="Search..."
+          aria-label="Search effects"
+          className="flex-1 min-w-0 bg-transparent border-0 outline-none text-white text-[14px] leading-5 placeholder:text-[#9f9fa8] [&::-webkit-search-cancel-button]:hidden"
+        />
+      </label>
+    </form>
+  );
 };
-
-// Zig-zag rule between the nav groups (Vector 53 in the design).
-const WavyDivider = () => (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 168.5 4"
-    preserveAspectRatio="none"
-    className="w-[197px] h-1 opacity-20 shrink-0"
-  >
-    <path
-      d={`M0 2L3.24 0${Array.from({ length: 26 }, (_, i) => `L${(9.72 + i * 6.48).toFixed(2)} ${i % 2 ? 0 : 4}`).join("")}L168.5 2`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1"
-      vectorEffect="non-scaling-stroke"
-    />
-  </svg>
-);
 
 const BugIcon = () => (
   <svg viewBox="0 0 24 24" className="w-[17px] h-[15px]" aria-hidden="true">
@@ -162,22 +175,13 @@ const RequestFeatureButton = () => {
   const ref = useRef(null);
   useSquish(ref);
   return (
-  <Link
-    ref={ref}
-    to={{ search: "?feedback=feature" }}
-    className={`block w-full rounded-[4px] bg-[#1a0909] p-px hover:shadow-[0_3px_6px_rgba(0,0,0,0.10),0_11px_11px_rgba(0,0,0,0.09),0_24px_14px_rgba(0,0,0,0.05),0_42px_17px_rgba(0,0,0,0.01),0_66px_19px_rgba(0,0,0,0)]`}
-  >
-    <span
-      className="flex items-center justify-center h-10 rounded-[3px] text-[15px] leading-7 text-white"
-      style={{
-        border: "1px solid transparent",
-        background:
-          "linear-gradient(#1a0909, #1a0909) padding-box, linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0)) border-box",
-      }}
+    <Link
+      ref={ref}
+      to={{ search: "?feedback=feature" }}
+      className="flex items-center justify-center h-10 rounded-[4px] bg-primary hover:bg-[#2a78ff] text-[14px] leading-5 font-medium text-white transition-colors duration-200"
     >
       Request Feature
-    </span>
-  </Link>
+    </Link>
   );
 };
 
@@ -186,19 +190,17 @@ const ReportBugButton = () => {
   useSquish(ref);
   useBugHover(ref);
   return (
-  <Link
-    ref={ref}
-    to={{ search: "?feedback=report" }}
-    className="group block w-full rounded-[4px] p-px"
-  >
-    {/* overflow-hidden: the climbing bug and its thread disappear past the button's top edge. */}
-    <span className="flex items-center justify-center gap-2 h-10 overflow-hidden rounded-[3px] text-[15px] leading-7 text-black">
+    <Link
+      ref={ref}
+      to={{ search: "?feedback=report" }}
+      className="group flex items-center justify-center gap-2 h-10 overflow-hidden rounded-[4px] border border-white/10 hover:bg-[#18181b] text-[14px] leading-5 font-medium text-[#d4d4d8] transition-colors duration-200"
+    >
       {/* Hover: this bug spins a thread and climbs out the top; a second one crawls in below. */}
-      <span className="relative flex w-[17px] h-[15px] opacity-50">
+      <span className="relative flex w-[17px] h-[15px] opacity-60">
         <span className="bug-climb absolute inset-0 flex">
           <span
             aria-hidden="true"
-            className="bug-silk absolute left-[8px] bottom-[calc(100%-2px)] w-px h-6 origin-bottom scale-y-0 bg-gradient-to-t from-black to-black/30"
+            className="bug-silk absolute left-[8px] bottom-[calc(100%-2px)] w-px h-6 origin-bottom scale-y-0 bg-gradient-to-t from-white to-white/30"
           />
           <BugIcon />
         </span>
@@ -207,8 +209,7 @@ const ReportBugButton = () => {
         </span>
       </span>
       Report Bug
-    </span>
-  </Link>
+    </Link>
   );
 };
 
@@ -219,7 +220,7 @@ const MenuLine = ({ open, edge }) => {
   return (
     <span
       aria-hidden="true"
-      className="absolute left-0 top-[11.5px] w-[26px] h-[3px] bg-black motion-safe:transition-transform motion-safe:duration-[450ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
+      className="absolute left-0 top-[11.5px] w-[26px] h-[3px] bg-white motion-safe:transition-transform motion-safe:duration-[450ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
       style={{
         transform: open
           ? `translate(3.81px, 0) rotate(${top ? 45 : -45}deg)`
@@ -251,8 +252,6 @@ const Rise = ({ open, step, className = "", children }) => (
 const SideNav = () => {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const linksRef = useRef(null);
-  const marker = useRollingMarker(linksRef, pathname);
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
@@ -287,16 +286,14 @@ const SideNav = () => {
         <div aria-hidden="true" onClick={() => setMenuOpen(false)} className="lg:hidden fixed inset-0" />
       )}
       <aside
-        className={`relative max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:max-h-[calc(100dvh-16px)] overscroll-contain lg:fixed lg:left-2 lg:top-2 lg:bottom-2 lg:w-[250px] m-2 lg:m-0 bg-white rounded-md px-4 lg:p-[25px] flex flex-col text-black font-inter z-20 overflow-y-auto overflow-x-hidden max-lg:motion-safe:transition-shadow max-lg:duration-500 ${
-          menuOpen ? "max-lg:shadow-[0_16px_40px_rgba(26,9,9,0.10)]" : ""
+        className={`relative isolate max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:max-h-[calc(100dvh-16px)] overscroll-contain lg:fixed lg:left-0 lg:top-0 lg:bottom-0 lg:w-[250px] m-2 lg:m-0 bg-[#09090b] border border-white/10 lg:border-0 lg:border-r rounded-md lg:rounded-none flex flex-col text-white font-inter z-20 overflow-y-auto overflow-x-hidden max-lg:before:hidden before:content-[''] before:absolute before:inset-x-0 before:bottom-0 before:h-[70%] before:-z-10 before:pointer-events-none before:bg-[url(/images/footer-gradient.webp)] before:bg-[length:1000px_auto] before:bg-[center_bottom] before:bg-no-repeat ${
+          menuOpen ? "max-lg:shadow-[0_16px_40px_rgba(0,0,0,0.5)]" : ""
         }`}
       >
-        <EasterEggMark className="max-lg:hidden absolute top-0 right-0 z-10" />
-
-        {/* Mobile: a 60px bar with the logo and a two-line menu button that morphs into an X. */}
-        <div className="flex items-center justify-between h-[60px] lg:h-auto shrink-0">
+        {/* Brand bar: 60px on mobile with the menu button, 72px with a hairline on desktop. */}
+        <div className="flex items-center justify-between h-[60px] lg:h-[72px] px-4 shrink-0 lg:border-b lg:border-white/10">
           <Link to="/" aria-label="FlowBitz home" className="block w-fit">
-            <Logo fill="black" className="h-[28.17px] lg:h-[34px] w-auto" />
+            <Logo fill="white" className="h-[28px] lg:h-8 w-auto" />
           </Link>
           <button
             type="button"
@@ -312,7 +309,7 @@ const SideNav = () => {
         </div>
 
         {/* Mobile: the panel grows from 0fr to 1fr rows, so its height animates to its real content
-            height; the sections then fade down in a short stagger. Desktop: always shown, no motion. */}
+            height; the sections then rise in a short stagger. Desktop: always shown, no motion. */}
         <div
           id="side-nav-links"
           className={`grid lg:flex lg:flex-col lg:flex-1 lg:visible motion-safe:transition-[grid-template-rows,visibility] ${
@@ -321,39 +318,19 @@ const SideNav = () => {
               : "grid-rows-[0fr] invisible duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
           }`}
         >
-          <div
-            ref={linksRef}
-            className="relative min-h-0 overflow-hidden lg:overflow-visible flex flex-col lg:flex-1"
-          >
-            <span
-              aria-hidden="true"
-              className={`hidden lg:block absolute -left-[25px] top-0 w-2 h-2 bg-black ${
-                marker.animate
-                  ? "transition-transform duration-500 [transition-timing-function:cubic-bezier(0.65,0,0.35,1)]"
-                  : ""
-              } ${marker.visible ? "" : "opacity-0"}`}
-              style={{
-                transform: `translateY(${marker.y}px) rotate(${marker.rotation}deg)`,
-              }}
-            />
-            <NavGroup
-              items={PRIMARY_NAV}
-              pathname={pathname}
-              className="pb-6 lg:pt-6"
-              open={menuOpen}
-              firstStep={0}
-            />
-            <Rise open={menuOpen} step={3}>
-              <WavyDivider />
+          <div className="relative min-h-0 overflow-hidden lg:overflow-visible flex flex-col lg:flex-1 p-4">
+            <Rise open={menuOpen} step={0}>
+              <SideSearch />
             </Rise>
+            <NavGroup items={PRIMARY_NAV} pathname={pathname} className="pt-4" open={menuOpen} firstStep={1} />
             <NavGroup
               items={SECONDARY_NAV}
               pathname={pathname}
-              className="pt-6"
+              className="mt-2 pt-2 border-t border-white/10"
               open={menuOpen}
               firstStep={4}
             />
-            <div className="flex flex-col py-6 lg:py-0 lg:mt-auto">
+            <div className="flex flex-col gap-2 pt-6 lg:mt-auto">
               <Rise open={menuOpen} step={6}>
                 <RequestFeatureButton />
               </Rise>

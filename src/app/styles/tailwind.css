@@ -17,50 +17,50 @@
 
 @layer base {
   :root {
-    /* Redesign palette (light): page #f0f0f0, white surfaces, black ink. */
-    --background: 0 0% 94%;
-    --foreground: 0 0% 0%;
-    --not-background: 0 0% 0%;
-    --base-high: 240 240 240;
-    --base-medium: 255 255 255;
-    --base-low: 232 232 232;
-    --text-medium: 82 82 91;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 0%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 0%;
+    /* New 3 palette (dark), from the old flowbitz.dev tokens. */
+    --background: 240 10% 4%;
+    --foreground: 0 0% 100%;
+    --not-background: 0 0% 100%;
+    --base-high: 39 39 42;
+    --base-medium: 24 24 27;
+    --base-low: 9 9 11;
+    --text-medium: 212 212 216;
+    --card: 240 6% 10%;
+    --card-foreground: 0 0% 100%;
+    --popover: 240 6% 10%;
+    --popover-foreground: 0 0% 100%;
     --primary: 218 100% 52%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 94%;
-    --secondary-foreground: 0 0% 0%;
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 40%;
-    --accent: 0 0% 94%;
-    --accent-foreground: 0 0% 0%;
+    --secondary: 240 6% 10%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 240 6% 10%;
+    --muted-foreground: 240 5% 64%;
+    --accent: 240 4% 16%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 0% / 0.08;
-    --input: 0 0% 0% / 0.1;
-    --text-low: 0, 0%, 45%;
+    --border: 0 0% 100% / 0.12;
+    --input: 0 0% 100% / 0.1;
+    --text-low: 240, 5%, 64%;
     --ring: 218 100% 52%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --radius: 0.375rem;
 
     /* Custom variables for existing design */
     --primary-color: #0b64ff;
     --secondary-color: #764ba2;
     --accent-color: #f0932b;
-    --text-primary: #000000;
-    --text-secondary: #6b6b6b;
-    --text-muted: #8a8a8a;
-    --bg-primary: #f0f0f0;
-    --bg-secondary: #ffffff;
-    --bg-tertiary: #e8e8e8;
-    --border-color: rgba(0, 0, 0, 0.08);
+    --text-primary: #ffffff;
+    --text-secondary: #9f9fa8;
+    --text-muted: #9f9fa8;
+    --bg-primary: #0a0a0b;
+    --bg-secondary: #18181b;
+    --bg-tertiary: #27272a;
+    --border-color: rgba(255, 255, 255, 0.1);
     --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.4);
     --gradient-primary: linear-gradient(
@@ -573,3 +573,40 @@ pre code .value {
   }
 }
 
+
+/* New 3: the pages were drawn for the old light palette with hardcoded
+   utilities (bg-white, text-black/50, bg-[#f0f0f0]...). Remap those onto
+   the dark surfaces here, outside effect card art ([data-card-art]). */
+@layer utilities {
+  :where(body) :is(.bg-white):not([data-card-art] *) { background-color: #18181b; }
+  :where(body) :is(.bg-\[\#f0f0f0\], .bg-\[\#e4e4e4\]):not([data-card-art] *) { background-color: #18181b; }
+  :where(body) :is(.text-black, .text-\[\#111111\], .text-\[\#1d1d1d\], .text-\[\#282828\]):not([data-card-art] *) { color: #fff; }
+  :where(body) .text-black\/80:not([data-card-art] *) { color: rgb(255 255 255 / 0.8); }
+  :where(body) .text-black\/70:not([data-card-art] *) { color: rgb(255 255 255 / 0.7); }
+  :where(body) .text-black\/60:not([data-card-art] *) { color: rgb(255 255 255 / 0.6); }
+  :where(body) .text-black\/50:not([data-card-art] *) { color: #9f9fa8; }
+  :where(body) .text-black\/40:not([data-card-art] *) { color: rgb(255 255 255 / 0.5); }
+  :where(body) :is(.text-black\/30, .text-black\/20):not([data-card-art] *) { color: rgb(255 255 255 / 0.3); }
+  :where(body) :is(.border-black\/5, .border-black\/10, .border-black\/15, .border-black\/25):not([data-card-art] *) { border-color: rgb(255 255 255 / 0.12); }
+  :where(body) :is(.bg-black\/5, .bg-black\/10):not([data-card-art] *) { background-color: rgb(255 255 255 / 0.06); }
+  /* Solid black pills/buttons become the light inverse on dark. */
+  :where(body) .bg-black:not([data-card-art] *) { background-color: #fff; }
+  :where(body) .bg-black.text-white:not([data-card-art] *),
+  :where(body) .bg-black .text-white:not([data-card-art] *) { color: #0a0a0b; }
+  :where(body) .hover\:bg-black:hover:not([data-card-art] *) { background-color: #fff; }
+  :where(body) .hover\:bg-black\/80:hover:not([data-card-art] *) { background-color: rgb(255 255 255 / 0.85); }
+  :where(body) .hover\:bg-black.hover\:text-white:hover:not([data-card-art] *) { color: #0a0a0b; }
+  :where(body) .hover\:text-black:hover:not([data-card-art] *) { color: #fff; }
+  :where(body) .hover\:text-black\/60:hover:not([data-card-art] *) { color: rgb(255 255 255 / 0.6); }
+  :where(body) .hover\:bg-black\/5:hover:not([data-card-art] *) { background-color: rgb(255 255 255 / 0.06); }
+  :where(body) .placeholder\:text-black\/40:not([data-card-art] *)::placeholder { color: rgb(255 255 255 / 0.4); }
+  :where(body) .caret-black:not([data-card-art] *) { caret-color: #fff; }
+  /* Separators and faint fills that were black-alpha on light. */
+  :where(body) .divide-black\/\[0\.06\]:not([data-card-art] *) > :not([hidden]) ~ :not([hidden]) { border-color: rgb(255 255 255 / 0.12); }
+  :where(body) :is(.bg-black\/\[0\.03\], .bg-black\/\[0\.04\], .bg-black\/\[0\.05\]):not([data-card-art] *) { background-color: rgb(255 255 255 / 0.05); }
+  :where(body) :is(.bg-black\/\[0\.06\], .bg-black\/15):not([data-card-art] *) { background-color: rgb(255 255 255 / 0.12); }
+  :where(body) .hover\:bg-black\/\[0\.03\]:hover:not([data-card-art] *) { background-color: rgb(255 255 255 / 0.06); }
+  :where(body) .border-black\/40:not([data-card-art] *) { border-color: rgb(255 255 255 / 0.3); }
+  /* Native form fields default to a white UA background. */
+  :where(body) :is(input, textarea, select):not([type=checkbox], [type=radio], [data-card-art] *) { color-scheme: dark; }
+}

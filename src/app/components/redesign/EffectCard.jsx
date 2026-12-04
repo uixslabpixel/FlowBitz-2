@@ -146,9 +146,10 @@ const EffectCard = ({ id, name, category, exampleCode }) => {
       id={`card-${id}`}
       to={`/components/${id}`}
       aria-label={name}
+      data-card-art
       className="group relative block aspect-[4/3] rounded-lg overflow-hidden text-black"
       // Size container: preview text uses cqw so it scales with the card.
-      style={{ backgroundColor: theme?.background || "#ffffff", containerType: "inline-size" }}
+      style={{ backgroundColor: hasVideo ? "transparent" : theme?.background || "#18181b", containerType: "inline-size" }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >

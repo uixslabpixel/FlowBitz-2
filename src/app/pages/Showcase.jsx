@@ -10,7 +10,7 @@ import { componentsMetadata } from "../../library/data/componentsMetadata.js";
 
 // Ghost site card behind the "Showcase your site" button; springs out with a slight overshoot.
 const GHOST =
-  "absolute inset-0 rounded-md bg-[#f3f3f3] border border-black/10 transition-transform [transition-duration:450ms] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)]";
+  "absolute inset-0 rounded-md bg-[#18181b] border border-black/10 transition-transform [transition-duration:450ms] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)]";
 
 const SHOWCASE_PROJECTS = [
   {

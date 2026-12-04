@@ -95,7 +95,7 @@ const ReportForm = ({ type, component, onSubmitted }) => {
           }}
           onDragOver={(e) => e.preventDefault()}
           placeholder={current.placeholder}
-          className="w-full flex-1 py-2 text-[13px] leading-6 outline-none resize-none caret-black placeholder:text-black/40"
+          className="w-full flex-1 py-2 text-[13px] leading-6 outline-none resize-none bg-transparent caret-white placeholder:text-white/40"
         />
       </label>
 

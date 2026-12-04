@@ -41,7 +41,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@slabpixel" />
     <meta name="twitter:site" content="@slabpixel" />
-    <meta name="theme-color" content="#f0f0f0" />
+    <meta name="theme-color" content="#0a0a0b" />
     <link rel="manifest" href="/manifest.json" />
     <ClientRouter fallback="swap" />
 
@@ -78,7 +78,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       class="relative h-dvh overflow-y-auto overflow-x-hidden bg-background text-foreground font-inter"
     >
       <SideNavIsland client:only="react" transition:persist="sidenav" />
-      <main class="relative lg:pl-[258px] min-w-0 transition-opacity duration-300 [[data-menu-open]_&]:opacity-40"><slot /></main>
+      <main class="relative lg:pl-[250px] min-w-0 transition-opacity duration-300 [[data-menu-open]_&]:opacity-40"><slot /></main>
     </div>
   </body>
 </html>

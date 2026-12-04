@@ -60,6 +60,15 @@ const EmptyState = ({ label, onReset }) => (
 const Home = () => {
   const [activeFilter, setActiveFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  // Sidebar search (SideNav dispatches "flowbitz:search"; ?q= seeds it from other pages).
+  const [query, setQuery] = useState(
+    () => new URLSearchParams(window.location.search).get("q") || "",
+  );
+  useEffect(() => {
+    const onSearch = (e) => setQuery(e.detail || "");
+    window.addEventListener("flowbitz:search", onSearch);
+    return () => window.removeEventListener("flowbitz:search", onSearch);
+  }, []);
   const installModal = useInstallModal();
 
   const allComponents = useMemo(
@@ -75,13 +84,14 @@ const Home = () => {
     [],
   );
 
-  const filtered = useMemo(
-    () =>
-      activeFilter === "all"
-        ? allComponents
-        : allComponents.filter((c) => c.category === activeFilter),
-    [allComponents, activeFilter],
-  );
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return allComponents.filter(
+      (c) =>
+        (activeFilter === "all" || c.category === activeFilter) &&
+        (!q || `${c.name || c.id} ${c.id}`.toLowerCase().includes(q)),
+    );
+  }, [allComponents, activeFilter, query]);
 
   const visible = filtered.slice(0, visibleCount);
 

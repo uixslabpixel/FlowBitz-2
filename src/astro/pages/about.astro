@@ -40,7 +40,7 @@ const link = "text-foreground underline underline-offset-2";
     <section class="bg-white rounded-lg min-h-[calc(100dvh-16px)] flex flex-col items-center justify-center gap-10 px-6 py-16 lg:p-16">
       <h1>
         <a href="/" aria-label="FlowBitz home" class="block">
-          <Logo className="w-[127px] h-[34px]" fill="black" />
+          <Logo className="w-[127px] h-[34px]" fill="white" />
         </a>
       </h1>
 
@@ -112,7 +112,7 @@ const link = "text-foreground underline underline-offset-2";
 <style>
   /* Zigzag rule from the design: a 1px black stroke at 20% opacity, repeated across. */
   .zigzag {
-    --zigzag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 .5 4 3.5 8 .5' fill='none' stroke='%23000' stroke-opacity='.2'/%3E%3C/svg%3E");
+    --zigzag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 .5 4 3.5 8 .5' fill='none' stroke='%23fff' stroke-opacity='.35'/%3E%3C/svg%3E");
     background: var(--zigzag) top left / 8px 4px repeat-x;
     padding-top: 4px;
   }

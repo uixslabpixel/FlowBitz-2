@@ -49,11 +49,11 @@ const FilterChips = ({ filters, active, onChange, label, chipClassName = "bg-whi
       {block && (
         <span
           aria-hidden="true"
-          className="absolute left-0 top-0 h-7 bg-black pointer-events-none z-[1]"
+          className="absolute left-0 top-0 h-7 bg-[#18181b] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] pointer-events-none z-[1]"
           style={{
             width: block.w,
             transform: `translate(${block.x}px, ${block.y}px)`,
-            borderRadius: moving ? 26 : 2,
+            borderRadius: moving ? 26 : 4,
             transition: block.animate
               ? `transform ${SLIDE_MS}ms ${EASE}, width ${SLIDE_MS}ms ${EASE}, border-radius 250ms ease`
               : "none",
@@ -71,10 +71,10 @@ const FilterChips = ({ filters, active, onChange, label, chipClassName = "bg-whi
             aria-selected={isActive}
             onClick={() => onChange(filter.id)}
             className={`relative ${chipClassName} rounded-[26px] leading-7 ${
-              size === "sm" ? "px-2 text-[12px]" : "px-3 text-[15px]"
+              size === "sm" ? "px-2 text-[12px]" : "px-3 text-[14px]"
             } transition-colors [transition-duration:250ms] ${
               isActive ? "font-medium" : ""
-            } ${isLit ? "text-white" : "text-black/50 hover:text-black"}`}
+            } ${isLit ? "text-white" : "text-[#9f9fa8] hover:text-white"}`}
           >
             <span className="relative z-[2]">{filter.label}</span>
           </button>
